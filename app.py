@@ -42,7 +42,10 @@ st.markdown("""
 .stApp, .stApp p, .stApp label, .stApp input, .stApp textarea, .stApp button, .stApp li { font-family: 'Barlow', sans-serif; }
 .stApp p, .stApp label, .stApp li, .stApp span { color: var(--ink); }
 h1, h2, h3 { font-family: 'Oswald', sans-serif !important; font-weight: 600 !important; letter-spacing: .01em; color: var(--ink) !important; }
-#MainMenu, footer, [data-testid="stToolbar"] { visibility: hidden; }
+#MainMenu, footer, [data-testid="stToolbarActions"], [data-testid="stMainMenu"], .stDeployButton { visibility: hidden; }
+/* keep the button that reopens a collapsed sidebar visible */
+[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { visibility: visible !important; display: flex !important; }
+[data-testid="stExpandSidebarButton"] *, [data-testid="stSidebarCollapsedControl"] *, [data-testid="collapsedControl"] * { color: var(--ink) !important; }
 .block-container { max-width: 1120px; padding-top: 1.6rem; }
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--muted) !important; }
 
