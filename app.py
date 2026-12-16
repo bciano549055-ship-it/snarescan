@@ -7,7 +7,7 @@ from huggingface_hub import hf_hub_download
 import pandas as pd
 import streamlit as st
 import torch
-
+import random
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 MODEL_DIR = Path(os.environ.get("SNARESCAN_MODEL_DIR", Path(__file__).resolve().parent / "snarescan_model"))
@@ -17,20 +17,42 @@ MAX_LENGTH = 512
 st.set_page_config(page_title="SnareScan", page_icon="🎣", layout="centered")
 
 EXAMPLES = {
-    "Phishing example": (
-        "Urgent: Your account access will be suspended",
-        "Dear Customer,\n\nWe detected unusual sign-in activity on your Northbridge Bank account. "
-        "To avoid permanent suspension, please verify your identity within 24 hours by confirming "
-        "your username, password and card details at the secure link below:\n\n"
-        "http://northbridge-secure-verify.com/login\n\nFailure to respond will result in your account "
-        "being locked.\n\nNorthbridge Bank Security Team",
-    ),
-    "Legitimate example": (
-        "Notes from Thursday's project meeting",
-        "Hi team,\n\nThanks for joining the meeting yesterday. As agreed, Ana will finish the data "
-        "cleaning by Monday, and I will draft the methodology section. Our next check-in is on "
-        "Thursday at 3 PM in Room 204.\n\nLet me know if I missed anything.\n\nBest,\nMarco",
-    ),
+    "Phishing example": [
+        ("Urgent: Your account access will be suspended",
+         "Dear Customer,\n\nWe detected unusual sign-in activity on your Northbridge Bank account. "
+         "To avoid permanent suspension, please verify your identity within 24 hours by confirming "
+         "your username, password and card details at the secure link below:\n\n"
+         "http://northbridge-secure-verify.com/login\n\nFailure to respond will result in your account "
+         "being locked.\n\nNorthbridge Bank Security Team"),
+        ("Your package could not be delivered",
+         "Hello,\n\nWe tried to deliver your parcel but the address was incomplete. Pay a small "
+         "redelivery fee of $1.99 within 12 hours or the package will be returned to the sender:\n\n"
+         "http://parcel-redelivery-fee.net/pay\n\nThank you,\nDelivery Support"),
+        ("Action required: Password expires today",
+         "Dear user,\n\nYour email password expires today. Click the link below to keep the same "
+         "password and avoid losing access to your mailbox:\n\n"
+         "http://mail-password-update.info/keep\n\nIT Helpdesk"),
+        ("Congratulations! You have won a $500 gift card",
+         "You have been selected as our lucky winner. To claim your $500 gift card, enter your "
+         "full name, phone number and credit card details to cover shipping:\n\n"
+         "http://claim-your-reward-now.com\n\nOffer expires in 2 hours!"),
+    ],
+    "Legitimate example": [
+        ("Notes from Thursday's project meeting",
+         "Hi team,\n\nThanks for joining the meeting yesterday. As agreed, Ana will finish the data "
+         "cleaning by Monday, and I will draft the methodology section. Our next check-in is on "
+         "Thursday at 3 PM in Room 204.\n\nLet me know if I missed anything.\n\nBest,\nMarco"),
+        ("Lunch tomorrow?",
+         "Hey Sam,\n\nAre you free for lunch tomorrow around noon? There's a new place near the "
+         "office I'd like to try. Let me know and I'll book a table.\n\nCheers,\nLee"),
+        ("Updated schedule for next week's workshop",
+         "Hello everyone,\n\nPlease find the updated schedule for next week's workshop. Sessions now "
+         "start at 9:30 AM instead of 9:00. Slides will be shared after each session.\n\n"
+         "Regards,\nProf. Reyes"),
+        ("Draft report attached for your review",
+         "Hi Priya,\n\nI've finished the first draft of the quarterly report. Could you review the "
+         "summary section and send me your comments by Friday? No rush on the appendix.\n\nThanks,\nDaniel"),
+    ],
 }
 
 
@@ -100,8 +122,13 @@ tab_single, tab_batch = st.tabs(["Check one email", "Check a CSV file"])
 with tab_single:
     st.write("Try an example:")
     cols = st.columns(len(EXAMPLES))
-    for col, (name, (subject, body)) in zip(cols, EXAMPLES.items()):
+    for col, (name, pool) in zip(cols, EXAMPLES.items()):
         if col.button(name, use_container_width=True):
+            # avoid showing the same email twice in a row
+            last = st.session_state.get(f"last_{name}")
+            choices = [e for e in pool if e[0] != last] or pool
+            subject, body = random.choice(choices)
+            st.session_state[f"last_{name}"] = subject
             st.session_state["subject"] = subject
             st.session_state["body"] = body
 
